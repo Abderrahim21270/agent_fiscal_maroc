@@ -1,0 +1,7 @@
+streamlit
+langgraph
+langchain
+langchain-google-genai
+langchain-community
+pypdf
+rank_bm25
