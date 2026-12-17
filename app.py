@@ -42,8 +42,8 @@ if index_data is None:
     st.error("Le fichier `index_bm25.pkl` est introuvable. Vérifiez qu'il est bien présent sur GitHub à côté de `app.py`.")
     st.stop()
 
-# Adaptation automatique au format enregistré dans index_bm25.pkl
-def search_docs(query: str, data, top_k: int = 5):
+# --- Fonction de recherche BM25 ---
+def search_docs(query: str, data, top_k: int = 15):
     tokenized_query = query.lower().split()
     if isinstance(data, dict):
         bm25 = data.get("bm25")
@@ -79,7 +79,7 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
 
 # --- Zone de question ---
-if prompt := st.chat_input("Posez votre question fiscale (ex: Article X du CGI, TVA, IS...)"):
+if prompt := st.chat_input("Posez votre question fiscale (ex: Article 11 du CGI, TVA, IS...)"):
     if not os.environ.get("GOOGLE_API_KEY"):
         st.warning("Veuillez d'abord entrer votre clé API Google Gemini dans le menu de gauche.")
         st.stop()
@@ -90,7 +90,7 @@ if prompt := st.chat_input("Posez votre question fiscale (ex: Article X du CGI, 
 
     with st.chat_message("assistant"):
         with st.spinner("Recherche dans les documents fiscaux..."):
-            relevant_chunks = search_docs(prompt, index_data, top_k=6)
+            relevant_chunks = search_docs(prompt, index_data, top_k=15)
             context = "\n\n---\n\n".join(relevant_chunks)
 
             system_prompt = (
@@ -109,7 +109,14 @@ if prompt := st.chat_input("Posez votre question fiscale (ex: Article X du CGI, 
                     SystemMessage(content=system_prompt),
                     HumanMessage(content=prompt),
                 ])
-                answer = response.content
+                if isinstance(response.content, list):
+                    answer = "".join(
+                        part.get("text", "") if isinstance(part, dict) else str(part)
+                        for part in response.content
+                    )
+                else:
+                    answer = str(response.content)
+
                 st.markdown(answer)
                 st.session_state.messages.append({"role": "assistant", "content": answer})
             except Exception as e:
