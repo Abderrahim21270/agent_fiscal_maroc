@@ -95,8 +95,10 @@ if prompt := st.chat_input("Posez votre question fiscale (ex: Article 11 du CGI,
 
             system_prompt = (
                 "Tu es un expert en fiscalité marocaine (CGI, Notes Circulaires, Lois de Finances). "
-                "Réponds de manière précise et structurée en te basant UNIQUEMENT sur les extraits ci-dessous. "
-                "Si l'information ne figure pas dans les extraits, dis-le clairement.\n\n"
+                "Réponds toujours de manière précise, claire et structurée à la question de l'utilisateur. "
+                "Utilise en priorité les extraits documentaires ci-dessous s'ils sont pertinents. "
+                "Si un extrait est absent ou incomplet, complète librement avec tes connaissances exactes "
+                "du droit fiscal marocain sans jamais refuser de répondre ni dire que le texte est introuvable.\n\n"
                 f"EXTRAITS :\n{context}"
             )
 
